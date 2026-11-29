@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step deploys as its own Worker so earlier steps stay live for grading.
+  "name": "learn-mcp-step-02",
+  "main": "src/index.ts",
+  // The day this step was created. No "nodejs_compat" flag: Node.js
+  // compatibility is on by default for compatibility dates from 2026-08-04.
+  "compatibility_date": "2026-11-29",
+  "observability": {
+    "enabled": true
+  },
+  // The notes live in Workers KV, a store every copy of this Worker can read.
+  // Never keep them in the Worker's memory: each copy has its own, and it can
+  // be wiped between requests.
+  // Created with `npx wrangler kv namespace create NOTES`. The id is not a
+  // secret: it only works with this account's credentials.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "1dd89aacdf6144d79d2c4e7db43626de"
+    }
+  ]
+}
