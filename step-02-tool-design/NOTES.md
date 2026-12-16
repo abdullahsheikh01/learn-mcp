@@ -21,7 +21,8 @@ Because the another copy like Copy B can get the second request, a worker's memo
 Because users that are using connector wants notes for call, meeting, email, follow_up, general. They can get different kinds of notes when they want. If there will no enum, models will save in kind what they will like causing hard to find what the user wants at read time.
 ### Why `list_notes` returns summaries without the body
 Because it makes the context small, cheaper and fast for servers. It helps clients to know what specific note they want. It is also better for making table of notes.
-### Why `delete_note` is marked destructiveHint and the read tools readOnlyHint
+###
+ Why `delete_note` is marked destructiveHint and the read tools readOnlyHint
 Because Delete Note deletes data permenantly and read tools just read the data, it helps to client sort tools accordingly and know what the tool does helping to choose tool also especially in case of confusion. It also helps to mark the permissions like Read, Write, delete etc.
 ### Why errors return isError with a next step instead of throwing
 It helps to client to make thier request better before trying again.

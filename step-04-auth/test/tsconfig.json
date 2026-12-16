@@ -1,0 +1,8 @@
+{
+  // Type-checks the tests: same settings as the Worker, plus the test runtime types.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["../worker-configuration.d.ts", "node", "@cloudflare/vitest-plugin/types"]
+  },
+  "include": ["./**/*.ts", "../worker-configuration.d.ts"]
+}

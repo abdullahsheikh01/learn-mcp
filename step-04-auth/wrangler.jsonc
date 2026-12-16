@@ -1,0 +1,68 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// Each step deploys as its own Worker so earlier steps stay live for grading.
+	"name": "learn-mcp-step-04",
+	"main": "src/index.ts",
+	// The day this step was created. No "nodejs_compat" flag: Node.js
+	// compatibility is on by default for compatibility dates from 2026-08-04.
+	"compatibility_date": "2026-11-30",
+	"observability": {
+		"enabled": true
+	},
+	// The notes live in Workers KV, a store every copy of this Worker can read.
+	// Never keep them in the Worker's memory: each copy has its own, and it can
+	// be wiped between requests.
+	// Step 04 has its own namespace, so testing here can't change or delete the
+	// notes of step 03, which may still be graded. Created with
+	// `npx wrangler kv namespace create learn-mcp-step-04-notes`. The id is not
+	// a secret: it only works with this account's credentials.
+	// No "remote": true, so `npm run dev` and `npm test` use a local copy and
+	// never write to the live notes.
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			"id": "21332b7e1cd14caebc22de811fc7620f"
+		}
+	],
+	// Better Auth's database: users, sessions, companies (organizations) and
+	// members, OAuth clients, consents and signing keys. Auth data ONLY; the
+	// notes stay in KV, and business data goes to Neon from step 5.
+	// Created with `npx wrangler d1 create learn-mcp-step-04-auth`. The id is
+	// not a secret: it only works with this account's credentials. No
+	// "remote": true, so `npm run dev` and `npm test` use a local copy and
+	// never touch the real users.
+	// Migrations live in ./migrations and are applied with
+	// `npx wrangler d1 migrations apply AUTH_DB --local` (or --remote).
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-04-auth",
+			"database_id": "6f527e8d-c023-4d74-8c95-65d14f31521b",
+			"migrations_dir": "migrations"
+		}
+	],
+	"vars": {
+		// This server's own address. Tokens are issued by it and for it, so it
+		// must be exactly the URL clients connect to, with no trailing slash.
+		// This is the deployed address. `npm run dev` overrides it with
+		// BETTER_AUTH_URL=http://localhost:8787 in .dev.vars (see
+		// .dev.vars.example), and the tests set their own.
+		"BETTER_AUTH_URL": "https://learn-mcp-step-04.abdullah6601.workers.dev",
+		// Comma-separated redirect URIs an AI app may use after sign-in
+		// (src/auth/redirect-uris.ts). Claude's callback, and ChatGPT's stable
+		// one: ChatGPT uses it because Better Auth supports RFC 9207 (it
+		// advertises authorization_response_iss_parameter_supported and returns
+		// `iss`). Without that, ChatGPT would use a per-connector
+		// https://chatgpt.com/connector/oauth/{callback_id} instead.
+		"ALLOWED_REDIRECT_URIS": "https://claude.ai/api/mcp/auth_callback,https://chatgpt.com/connector_platform_oauth_redirect"
+	},
+	// BETTER_AUTH_SECRET is a secret, never a var: `.dev.vars` locally and
+	// `npx wrangler secret put BETTER_AUTH_SECRET` for the deployed Worker.
+	// Listing it here gives it a type and makes `wrangler dev` warn when it's
+	// missing, without the value ever being in this file.
+	"secrets": {
+		"required": [
+			"BETTER_AUTH_SECRET"
+		]
+	}
+}
