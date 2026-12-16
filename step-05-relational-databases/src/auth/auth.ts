@@ -43,7 +43,7 @@ export const PAGES = { login: "/login", selectCompany: "/select-company", consen
 export interface AuthConfig {
   /** The D1 binding at run time; an in-memory SQLite database for the CLI. */
   database: BetterAuthOptions["database"];
-  /** The server's public origin, e.g. https://learn-mcp-step-04.you.workers.dev */
+  /** The server's public origin, e.g. https://learn-mcp-step-05.you.workers.dev */
   baseURL: string;
   /** Signs session cookies and the OAuth query. A Wrangler secret. */
   secret: string;

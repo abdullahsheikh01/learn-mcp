@@ -51,14 +51,14 @@ function createServer(ctx: McpRequestContext): McpServer {
   // Failing loudly beats serving a server with nobody's notes in it.
   if (!caller) throw new Error("MCP request reached the server without a verified caller");
 
-  // One line per request, to see in `wrangler tail` which protocol era each
+  // One line per request, to see in the Worker's logs (dashboard, Observability) which protocol era each
   // AI app really uses: "modern" (2026-07-28, no handshake) or "legacy"
   // (2025-era, starts with initialize). Deliberately no user, company, token
   // or arguments: only the era and the method name.
   console.log(JSON.stringify({ event: "mcp_request", era: ctx.era, method: ctx.authInfo?.extra?.method ?? "unknown" }));
 
   const server = new McpServer(
-    { name: "learn-mcp-step-04", version: "0.1.0" },
+    { name: "learn-mcp-step-05", version: "0.1.0" },
     {
       instructions: INSTRUCTIONS,
       // Every list and read depends on who is calling, so no shared cache may
@@ -185,7 +185,7 @@ export default {
     if (url.origin !== new URL(env.BETTER_AUTH_URL).origin) {
       return new Response(
         `This server is configured for ${env.BETTER_AUTH_URL} but was reached at ${url.origin}. ` +
-          "Set BETTER_AUTH_URL in wrangler.jsonc to the address you use.\n",
+          "Set BETTER_AUTH_URL in cloudflare.config.ts to the address you use.\n",
         { status: 500 },
       );
     }
