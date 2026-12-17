@@ -25,10 +25,11 @@
  */
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { parseArgs } from "node:util";
 // pg is a CommonJS package: in Node, take Client from the default export.
 import pg from "pg";
+import { describeTarget, loadDatabaseUrl } from "./db-env.ts";
 
 const MIGRATIONS_DIR = join(import.meta.dirname, "..", "db", "migrations");
 const FILE_PATTERN = /^(\d{4})_[a-z0-9_]+\.sql$/;
@@ -118,17 +119,10 @@ export async function migrate(connectionString: string, dir = MIGRATIONS_DIR): P
 if (import.meta.main) {
   const { values } = parseArgs({ options: { "env-file": { type: "string", default: ".dev.vars" } } });
   const envFile = values["env-file"];
-  process.loadEnvFile(envFile);
-  const url = process.env.DATABASE_URL;
-  if (!url || url.includes("ep-example-123456")) {
-    console.error(`No real DATABASE_URL in ${envFile}. Paste your Neon branch's connection string there (see .dev.vars.example).`);
-    process.exit(1);
-  }
-  // Show WHICH database, so you notice before migrating the wrong branch.
-  // Host and database name only: never the password.
-  const { host, pathname } = new URL(url);
-  console.log(`Migrating ${host}${pathname} (from ${basename(envFile)})`);
   try {
+    const url = loadDatabaseUrl(envFile);
+    // Show WHICH database, so you notice before migrating the wrong branch.
+    console.log(`Migrating ${describeTarget(url, envFile)}`);
     const ran = await migrate(url);
     console.log(ran.length ? `Applied:\n${ran.map((n) => `  ${n}`).join("\n")}` : "Nothing to apply: up to date.");
   } catch (err) {
