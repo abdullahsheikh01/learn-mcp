@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { withDb } from "../src/db/client";
 
@@ -11,8 +12,24 @@ describe("withDb", () => {
       withDb(async (db) => {
         ranQuery = true;
         return db.query("SELECT 1");
-      }),
+      }, env.UNREACHABLE_DATABASE_URL),
     ).rejects.toThrow();
     expect(ranQuery).toBe(false);
+  });
+});
+
+describe("the test database", () => {
+  it("is this run's own database, migrated, and holds the demo company", async () => {
+    const result = await withDb((db) =>
+      db.query<{ db: string; migrations: number; demo_orders: number }>(
+        `SELECT current_database() AS db,
+                (SELECT count(*)::int FROM schema_migrations) AS migrations,
+                (SELECT count(*)::int FROM orders WHERE org_id = 'demo') AS demo_orders`,
+      ),
+    );
+    const row = result.rows[0]!;
+    expect(row.db).toMatch(/^stockroom_test_\d+_\d+$/);
+    expect(row.migrations).toBe(4);
+    expect(row.demo_orders).toBe(426);
   });
 });

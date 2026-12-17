@@ -7,7 +7,7 @@
     "dev": "cf dev",
     "build": "cf build",
     "deploy": "cf deploy",
-    "typecheck": "cf workers types && tsc && tsc -p test && tsc -p scripts",
+    "typecheck": "cf workers types && tsc && tsc -p test && tsc -p test/node && tsc -p scripts",
     "test": "vitest run",
     "db:migrate": "node scripts/migrate.ts",
     "db:seed": "node scripts/seed-my-company.ts"

@@ -1,6 +1,5 @@
 import { exports } from "cloudflare:workers";
 import { expect } from "vitest";
-import type { NoteOwner } from "../src/notes/store";
 import { type Connection, connect, newUser } from "./oauth";
 
 // The 2026-07-28 spec has no handshake: every request carries the protocol
@@ -34,12 +33,6 @@ let defaultConnectionPromise: Promise<Connection> | undefined;
 export function defaultConnection(): Promise<Connection> {
   defaultConnectionPromise ??= connect(newUser("Default"));
   return defaultConnectionPromise;
-}
-
-/** The default user's company and user ID, as the notes store keys them. */
-export async function defaultOwner(): Promise<NoteOwner> {
-  const { claims } = await defaultConnection();
-  return { orgId: claims.org_id as string, userId: claims.sub as string };
 }
 
 /** Sends one JSON-RPC request straight into the Worker's fetch handler. */

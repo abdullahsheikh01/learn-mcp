@@ -11,11 +11,14 @@ import { Client } from "pg";
  * pools the real connections, so a new Client per call stays cheap; only the
  * connection string changes then.
  *
+ * `connectionString` is only overridden by the tests (to reach a server that
+ * isn't there); the server always uses DATABASE_URL.
+ *
  * Tools never import `pg`: they call this helper (and, from step 6, the tenant
  * helpers), so there is one place that opens and closes connections.
  */
-export async function withDb<T>(fn: (db: Client) => Promise<T>): Promise<T> {
-  const client = new Client({ connectionString: env.DATABASE_URL });
+export async function withDb<T>(fn: (db: Client) => Promise<T>, connectionString: string = env.DATABASE_URL): Promise<T> {
+  const client = new Client({ connectionString });
 
   // A pg Client is an EventEmitter. If the connection drops while it is idle
   // (Neon restarts or scales to zero, the network blips), it emits "error".

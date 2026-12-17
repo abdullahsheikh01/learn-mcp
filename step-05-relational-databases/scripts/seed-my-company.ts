@@ -1,5 +1,6 @@
 /**
- * Copies the demo company's sample sales into YOUR company, so your signed-in
+ * Copies the demo company's sample sales (and its old flat spreadsheet) into
+ * YOUR company, so your signed-in
  * account sees data when the tools run.
  *
  *   npm run db:seed -- --org <your-organization-id>
@@ -86,6 +87,22 @@ export async function seedCompany(connectionString: string, orgId: string): Prom
        JOIN products AS my_product   ON my_product.org_id = $1 AND my_product.name = demo_product.name
        WHERE oi.org_id = $2
        ON CONFLICT (org_id, order_id, product_id) DO NOTHING`,
+      [orgId, DEMO_ORG],
+    )).rowCount ?? 0;
+
+    // The old spreadsheet too, so compare_designs has something to compare.
+    // Its rows have no natural key (that is part of what's wrong with it), so
+    // it is copied only if the company has none of it yet.
+    added.flat_sales = (await client.query(
+      `INSERT INTO staging.flat_sales
+         (org_id, order_no, order_date, customer_name, customer_email, customer_city,
+          product_name, product_category, unit_price, quantity)
+       SELECT $1, order_no, order_date, customer_name, customer_email, customer_city,
+              product_name, product_category, unit_price, quantity
+       FROM staging.flat_sales
+       WHERE org_id = $2
+         AND NOT EXISTS (SELECT 1 FROM staging.flat_sales WHERE org_id = $1)
+       ORDER BY row_no`,
       [orgId, DEMO_ORG],
     )).rowCount ?? 0;
 

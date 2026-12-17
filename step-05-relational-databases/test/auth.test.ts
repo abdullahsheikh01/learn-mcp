@@ -2,7 +2,6 @@ import { env } from "cloudflare:workers";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createAuth } from "../src/auth/auth";
 import { fetchClientMetadataResource } from "../src/auth/cimd-fetch";
-import type { Note, NotePage } from "../src/notes/store";
 import { callTool, warmUp } from "./mcp";
 import {
   type Connection,
@@ -83,7 +82,7 @@ describe("discovery and the 401 that starts sign-in", () => {
     const metadata = (await response.json()) as { resource: string; authorization_servers: string[]; scopes_supported?: string[] };
     expect(metadata.resource).toBe(RESOURCE);
     expect(metadata.authorization_servers).toEqual([`${ORIGIN}/api/auth`]);
-    expect(metadata.scopes_supported).toContain("notes");
+    expect(metadata.scopes_supported).toContain("sales");
   });
 
   it("serves authorization-server metadata that prefers CIMD and keeps DCR as the fallback", async () => {
@@ -127,7 +126,7 @@ function signTestToken(user: Connection, aud: string) {
       payload: {
         sub: user.claims.sub as string,
         azp: user.clientId,
-        scope: "openid notes",
+        scope: "openid sales",
         org_id: user.claims.org_id as string,
         iss: `${ORIGIN}/api/auth`,
         aud,
@@ -212,7 +211,7 @@ describe("tokens", () => {
     expect(user.claims.aud).toContain(RESOURCE);
     expect((user.claims.exp as number) - (user.claims.iat as number)).toBe(600);
     expect(typeof user.claims.org_id).toBe("string");
-    expect(user.claims.scope).toContain("notes");
+    expect(user.claims.scope).toContain("sales");
   });
 
   it("puts the AI app's origin in the consent page's form-action, so Allow can redirect back", async () => {
@@ -252,62 +251,6 @@ describe("tokens", () => {
     expect(replay.status).toBe(400);
     expect(replay.body.error).toBe("invalid_grant");
   });
-});
-
-describe("tenant isolation: each user sees only their own notes", () => {
-  let alice: Connection;
-  let bob: Connection;
-  beforeAll(async () => {
-    await warmUp();
-    alice = await connect(newUser("Alice"));
-    bob = await connect(newUser("Bob"));
-  }, 120_000);
-
-  it("gives each new user their own personal company", () => {
-    expect(alice.claims.org_id).not.toBe(bob.claims.org_id);
-  });
-
-  it("doesn't let one user read, list or delete another user's note", async () => {
-    const created = await callTool<Note>(
-      "create_note",
-      { title: "Alice's secret", account: "Karachi Foods", kind: "call", body: "Only Alice may read this." },
-      alice.accessToken,
-    );
-    const id = created.result!.structuredContent!.id;
-
-    const read = await callTool("get_note", { id }, bob.accessToken);
-    expect(read.result?.isError).toBe(true);
-    expect(read.result?.content[0]?.text).toContain("No note has the id");
-
-    const listed = await callTool<NotePage>("list_notes", { limit: 50 }, bob.accessToken);
-    expect(listed.result?.structuredContent?.notes.some((n) => n.id === id)).toBe(false);
-
-    const deleted = await callTool("delete_note", { id }, bob.accessToken);
-    expect(deleted.result?.isError).toBe(true);
-
-    // Control: Alice still has it.
-    const own = await callTool<Note>("get_note", { id }, alice.accessToken);
-    expect(own.result?.structuredContent?.body).toBe("Only Alice may read this.");
-  });
-
-  it("keeps a user's notes in one company apart from their notes in another", async () => {
-    // Bob joins Alice's company and connects a second time, choosing it.
-    const bobUser = newUser("Bob2");
-    const bobPersonal = await connect(bobUser);
-    await addMember(bobPersonal.claims.sub as string, alice.claims.org_id as string, "member");
-    const bobInAlicesCompany = await connect(bobUser, { signUp: false, chooseCompany: alice.claims.org_id as string });
-    expect(bobInAlicesCompany.claims.org_id).toBe(alice.claims.org_id);
-
-    const created = await callTool<Note>(
-      "create_note",
-      { title: "Personal", account: "Lahore Traders", kind: "general", body: "In Bob's own company." },
-      bobPersonal.accessToken,
-    );
-    const id = created.result!.structuredContent!.id;
-    const read = await callTool("get_note", { id }, bobInAlicesCompany.accessToken);
-    expect(read.result?.isError).toBe(true);
-    // Two full sign-ins: more than Vitest's 5 s default when files run in parallel.
-  }, 30_000);
 });
 
 describe("roles and membership, checked on every call", () => {
@@ -395,7 +338,7 @@ describe("client registration is locked down", () => {
         client_name: "Greedy client",
         redirect_uris: [REDIRECT_URI],
         token_endpoint_auth_method: "none",
-        scope: "openid notes admin:everything",
+        scope: "openid sales admin:everything",
       }),
     });
     expect(response.status).toBe(400);

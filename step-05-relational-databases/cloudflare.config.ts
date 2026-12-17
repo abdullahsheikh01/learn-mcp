@@ -51,10 +51,6 @@ export default defineConfig({
 				name: "learn-mcp-step-05-auth",
 				id: "67fa44ef-3dd7-47a3-b5bf-0285abd543b3",
 			}),
-			// The step 02-04 notes, kept only until this step replaces them with
-			// Neon sales data. No id on purpose: dev and tests use a local copy, and
-			// nothing points at step 04's live notes.
-			NOTES: bindings.kv(),
 		},
 	},
 });

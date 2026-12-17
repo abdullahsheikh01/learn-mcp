@@ -27,7 +27,7 @@ const SCOPE_TEXT: Record<string, string> = {
   profile: "See your name",
   email: "See your email address",
   offline_access: "Stay connected until you disconnect it",
-  notes: "Read, create and delete your account notes in this company",
+  sales: "Read this company's sales data (read-only)",
 };
 
 /** Returns the page's response, or undefined if `pathname` isn't a page. */
@@ -59,7 +59,7 @@ function loginPage(oauthQuery: string, error?: string): Response {
   const hidden = hiddenQuery(oauthQuery);
   return page(
     "Sign in",
-    `<h1>Sign in to Stockroom notes</h1>
+    `<h1>Sign in to Stockroom sales</h1>
      ${errorBox(error)}
      <form method="post" action="${PAGES.login}">
        <input type="hidden" name="mode" value="sign-in">${hidden}
@@ -116,7 +116,7 @@ async function selectCompanyPage(ctx: PageContext, oauthQuery: string, error?: s
   return page(
     "Choose a company",
     `<h1>Which company is this connection for?</h1>
-     <p>The AI app will see and change notes in this company only. To use another company, connect again.</p>
+     <p>The AI app will see sales data for this company only. To use another company, connect again.</p>
      ${errorBox(error)}
      <form method="post" action="${PAGES.selectCompany}">${hiddenQuery(oauthQuery)}
        ${options}
@@ -161,7 +161,7 @@ async function consentPage(ctx: PageContext, oauthQuery: string): Promise<Respon
   const items = scopes.map((s) => `<li>${escapeHtml(SCOPE_TEXT[s] ?? s)}</li>`).join("");
   return page(
     "Allow access",
-    `<h1>Allow ${escapeHtml(clientName)} to use Stockroom notes?</h1>
+    `<h1>Allow ${escapeHtml(clientName)} to use Stockroom sales?</h1>
      <p>It will act as you, in <strong>${escapeHtml(orgName)}</strong>. It will be able to:</p>
      <ul>${items}</ul>
      <form method="post" action="${PAGES.consent}">${hiddenQuery(oauthQuery)}
@@ -301,7 +301,7 @@ function page(title: string, body: string, options: { formActionOrigins?: string
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)} · Stockroom notes</title>
+<title>${escapeHtml(title)} · Stockroom sales</title>
 <style>
   body { font: 16px/1.5 system-ui, sans-serif; max-width: 26rem; margin: 3rem auto; padding: 0 1rem; color: #1f2328; background: #fff; }
   h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 2rem; }

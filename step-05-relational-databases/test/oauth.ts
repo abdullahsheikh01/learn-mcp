@@ -13,7 +13,7 @@ export const RESOURCE = `${ORIGIN}/mcp`;
 // The MCP Inspector's callback. Loopback redirects are allowed because the
 // test server itself runs on localhost.
 export const REDIRECT_URI = "http://localhost:6274/oauth/callback";
-export const SCOPE = "openid profile email offline_access notes";
+export const SCOPE = "openid profile email offline_access sales";
 
 export interface TestUser {
   name: string;

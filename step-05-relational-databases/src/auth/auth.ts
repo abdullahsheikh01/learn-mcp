@@ -22,11 +22,12 @@ import { isAllowedRedirectUri } from "./redirect-uris";
 /**
  * Every scope this server issues. The first four are standard OAuth/OIDC:
  * who you are (openid, profile, email) and offline_access for a refresh
- * token. `notes` is ours: every MCP tool requires it. What an ADMIN may do is
+ * token. `sales` is ours: every MCP tool requires it. It replaced step 4's
+ * `notes` scope when the notes became sales data. What an ADMIN may do is
  * decided by their role in the company, not by a scope (see src/auth/identity.ts).
  */
-export const SCOPES = ["openid", "profile", "email", "offline_access", "notes"];
-export const NOTES_SCOPE = "notes";
+export const SCOPES = ["openid", "profile", "email", "offline_access", "sales"];
+export const SALES_SCOPE = "sales";
 
 /**
  * The access-token claim that carries the company the user chose when they

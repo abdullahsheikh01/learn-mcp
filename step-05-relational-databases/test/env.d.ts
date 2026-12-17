@@ -6,6 +6,7 @@ declare global {
   namespace Cloudflare {
     interface Env {
       TEST_MIGRATIONS: D1Migration[];
+      UNREACHABLE_DATABASE_URL: string;
     }
   }
 }

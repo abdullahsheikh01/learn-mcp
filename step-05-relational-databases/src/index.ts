@@ -2,40 +2,19 @@ import { requireMcpAuth } from "@better-auth/mcp";
 import { type McpRequestContext, McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { env } from "cloudflare:workers";
-import { type Auth, createAuth, NOTES_SCOPE } from "./auth/auth";
+import { type Auth, createAuth, SALES_SCOPE } from "./auth/auth";
 import { type CallerContext, listCompanyMembers, resolveIdentity } from "./auth/identity";
 import { handlePage } from "./auth/pages";
 import { parseAllowedRedirectUris } from "./auth/redirect-uris";
-import { registerSummarizeNotes } from "./prompts/summarize-notes";
-import { registerNoteResources } from "./resources/notes";
 import { registerTools } from "./tools";
 
 // Server instructions: what this server is for, which clients may show the
 // model. They describe the server; they don't tell the model how to behave.
 const INSTRUCTIONS =
-  "Stockroom's account notes: each signed-in user's own notes on customer accounts (calls, meetings, emails and follow-ups), kept separately for each company they belong to. " +
-  "Notes saved here can be listed, read and deleted by the notes tools; they are separate from any memory the AI client keeps. " +
-  "Each note is also a note:// resource that can be attached to a conversation, and the summarize_notes prompt asks for a weekly summary. " +
+  "Stockroom's sales data for the signed-in user's company: customers, products, categories, orders and order lines, in a normalized Postgres database, " +
+  "plus the company's original flat sales spreadsheet for comparison. All tools are read-only. " +
+  "describe_schema explains the tables and keys, answer_business_question answers ten fixed sales questions, and compare_designs shows what the flat spreadsheet gets wrong. " +
   "Company admins can also list the people in their company.";
-
-// Called by create_note and delete_note after a note really changed, so
-// clients can be told the resource list changed. TURNED OFF ON PURPOSE.
-//
-// The step asks for handler.notify.resourcesChanged() here. With no protocol
-// sessions, a server can only push to a client holding a subscriptions/listen
-// stream open, and notify publishes on the handler's in-memory event bus. On
-// Workers that delivers nothing: the listen stream belongs to the request that
-// opened it, and writing to it from create_note's request throws "Cannot
-// perform I/O on behalf of a different request", an unhandled rejection that
-// would be logged on every write while a client listens.
-//
-// That's fine for this step: list-changed is only a hint to list again, and
-// clients re-list anyway. Step 11 gives the listen streams one owner, a
-// Durable Object that holds them and receives each change; turn this back on
-// then, sending the change to that Durable Object instead of handler.notify.
-// Found in the workerd tests (test/resources-prompts.test.ts); not yet checked
-// on the deployed Worker.
-const onNotesChanged = (): void => {};
 
 /**
  * Factory: builds a brand-new MCP server for ONE request.
@@ -43,12 +22,12 @@ const onNotesChanged = (): void => {};
  * The handler calls this on every request, so nothing a request does can
  * leak into the next one, and any copy of the Worker can answer any request.
  * `ctx.authInfo.extra.caller` is the identity /mcp verified for this request
- * (see below): the tools only ever see the caller's own notes.
+ * (see below): the tools only ever see the caller's own company's data.
  */
 function createServer(ctx: McpRequestContext): McpServer {
   const caller = ctx.authInfo?.extra?.caller as CallerContext | undefined;
   // Never happens: /mcp only reaches the handler after the token is checked.
-  // Failing loudly beats serving a server with nobody's notes in it.
+  // Failing loudly beats serving a server that knows no company.
   if (!caller) throw new Error("MCP request reached the server without a verified caller");
 
   // One line per request, to see in the Worker's logs (dashboard, Observability) which protocol era each
@@ -62,7 +41,7 @@ function createServer(ctx: McpRequestContext): McpServer {
     {
       instructions: INSTRUCTIONS,
       // Every list and read depends on who is calling, so no shared cache may
-      // keep a copy: one user's notes must never be served to another.
+      // keep a copy: one company's answers must never be served to another.
       // (The SDK's default is the same; this makes the rule visible.)
       cacheHints: {
         "tools/list": { ttlMs: 0, cacheScope: "private" },
@@ -73,12 +52,7 @@ function createServer(ctx: McpRequestContext): McpServer {
       },
     },
   );
-  // The notes this request may touch: the caller's own, in the company they
-  // chose when they connected. Both IDs come from the verified token.
-  const notes = { kv: env.NOTES, owner: { orgId: caller.identity.orgId, userId: caller.identity.userId } };
-  registerTools(server, notes, onNotesChanged, caller);
-  registerNoteResources(server, notes);
-  registerSummarizeNotes(server);
+  registerTools(server, caller);
   return server;
 }
 
@@ -101,7 +75,7 @@ function authFor(env: Env): Auth {
 
 /**
  * /mcp, behind sign-in. requireMcpAuth checks the bearer token (signature,
- * issuer, audience = this server's /mcp, expiry and the `notes` scope) and
+ * issuer, audience = this server's /mcp, expiry and the `sales` scope) and
  * answers 401 with discovery info when it is missing or bad, which is what
  * starts the sign-in in Claude and ChatGPT.
  */
@@ -130,7 +104,7 @@ function protectedMcp(auth: Auth, env: Env, request: Request): Promise<Response>
         },
       });
     },
-    { resource, requiredScopes: [NOTES_SCOPE] },
+    { resource, requiredScopes: [SALES_SCOPE] },
   )(request);
 }
 
