@@ -1,0 +1,9 @@
+{
+  // Type-checks the Node scripts (the migration runner): Node.js types only,
+  // no Worker runtime types, because these never run in the Worker.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["./**/*.ts"]
+}

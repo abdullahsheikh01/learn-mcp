@@ -7,8 +7,9 @@
     "dev": "cf dev",
     "build": "cf build",
     "deploy": "cf deploy",
-    "typecheck": "cf workers types && tsc && tsc -p test",
-    "test": "vitest run"
+    "typecheck": "cf workers types && tsc && tsc -p test && tsc -p scripts",
+    "test": "vitest run",
+    "db:migrate": "node scripts/migrate.ts"
   },
   "dependencies": {
     "@better-auth/cimd": "1.7.29",
@@ -19,12 +20,14 @@
     "agents": "0.34.1",
     "better-auth": "1.7.29",
     "better-call": "1.4.6",
+    "pg": "8.23.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.0.3",
     "@cloudflare/vitest-plugin": "1.11.3",
     "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
     "auth": "1.7.29",
     "cf": "1.1.0",
     "typescript": "7.0.2",

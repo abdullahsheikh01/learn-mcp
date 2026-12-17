@@ -31,6 +31,12 @@ export default defineConfig({
 			// `npx cf workers secrets update BETTER_AUTH_SECRET` (run by you, in
 			// your own terminal) for the deployed Worker.
 			BETTER_AUTH_SECRET: bindings.secret(),
+			// The Neon connection string for this step's business data. A secret:
+			// it holds a password. `.dev.vars` points at the dev branch for local
+			// runs; the deployed Worker points at the step-05 branch, set by you in
+			// your own terminal with `npx cf workers secrets update DATABASE_URL`.
+			// Temporary: step 6 moves the Worker to Hyperdrive and deletes it.
+			DATABASE_URL: bindings.secret(),
 			// Better Auth's database: users, sessions, companies (organizations),
 			// members, OAuth clients, consents and signing keys. Auth data ONLY;
 			// business data goes to Neon from this step on.

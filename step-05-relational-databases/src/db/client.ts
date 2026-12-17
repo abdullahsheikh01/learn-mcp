@@ -1,0 +1,40 @@
+import { env } from "cloudflare:workers";
+import { Client } from "pg";
+
+/**
+ * Opens one Neon connection, runs `fn` with it, and always closes it.
+ *
+ * A new Client for every call, never one kept at module level: a Worker may
+ * not reuse a connection across requests (it belongs to the request that
+ * opened it), and keeping state in the Worker's memory between requests is
+ * exactly what this bootcamp avoids. Step 6 puts Hyperdrive in front, which
+ * pools the real connections, so a new Client per call stays cheap; only the
+ * connection string changes then.
+ *
+ * Tools never import `pg`: they call this helper (and, from step 6, the tenant
+ * helpers), so there is one place that opens and closes connections.
+ */
+export async function withDb<T>(fn: (db: Client) => Promise<T>): Promise<T> {
+  const client = new Client({ connectionString: env.DATABASE_URL });
+
+  // A pg Client is an EventEmitter. If the connection drops while it is idle
+  // (Neon restarts or scales to zero, the network blips), it emits "error".
+  // An "error" event with no listener is thrown as an uncaught exception,
+  // which would crash the request with nothing useful in the logs. With a
+  // listener it is logged instead, and the query that was running fails with
+  // a normal error the tool can turn into a recoverable message.
+  // Only the message is logged: never the connection string, which holds a password.
+  client.on("error", (err) => {
+    console.error(JSON.stringify({ event: "db_client_error", message: err.message }));
+  });
+
+  await client.connect();
+  try {
+    return await fn(client);
+  } finally {
+    // Close even when fn throws, so no connection is left open.
+    await client.end().catch((err: unknown) => {
+      console.error(JSON.stringify({ event: "db_client_end_error", message: String(err) }));
+    });
+  }
+}
