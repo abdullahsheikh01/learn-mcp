@@ -133,7 +133,7 @@ Add three read-only tools, each scoped to the signed-in user's company: describe
 **7. Deploy and test.**
 
 ```text
-Apply the migrations to a fresh Neon branch, set the secret, deploy, and give me prompts to try in Claude and ChatGPT: one that asks the model to explain the schema, three business questions, and one that asks why the old spreadsheet gave a customer two different cities.
+
 ```
 
 ## Testing targets

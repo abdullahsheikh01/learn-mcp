@@ -1,12 +1,12 @@
 # Step 05 notes: Relational Databases and Normal Forms with Neon
 
-Live server: https://learn-mcp-step-05.abdullah6601.workers.dev/mcp   (not deployed yet: instruction 7)
-Route: <Semester edition / On my own / FDE Hackathon: keep one>
-Hours: in class ___ · at home ___ · total ___
+Live server: https://learn-mcp-step-05.abdullah6601.workers.dev/mcp
+Route: GIAIC Mentor
+Hours: in class 0 · at home 5 · total 5
 
 ## What I built and how to run it
 
-<in your own words: what this step added to the server, and the commands>
+In Step 5, I replaced my server's notes, which were stored in Workers KV, with a proper sales database using Neon Postgres. I started with a messy spreadsheet containing one year's worth of sales, where customer and product information was repeated in every order row. I used this spreadsheet to explain problems like update, insert and delete anomalies. After that, I organized the data step by step using 1NF, 2NF and 3NF until I had five separate tables: customers, categories, products, orders and order_items. I made sure every table included the company's org_id in its primary and foreign keys to prevent data from different companies from getting mixed up. I also kept unit_price in the order_items table so that previous orders would always show the original price the customer paid. After setting up the database, I created three read-only MCP tools. The first, describe_schema, explains how the database is structured. The second, answer_business_question, answers ten fixed questions using parameters. The third, compare_designs, explains the problems with using the original flat spreadsheet. I made sure the AI model cannot write or run its own SQL queries, and the company is always identified through the signed-in user's token. To run everything, I used npm run db:migrate to apply the migrations to the Neon branch in .dev.vars, npm run db:seed -- --org <id> to copy the demo sales data into my company, and npm test to run tests using a temporary database that gets created and deleted automatically. Finally, I deployed the project using npx cf deploy --secrets-file .dev.vars.step-05 to learn-mcp-step-05.abdullah6601.workers.dev/mcp, where I tested it using both Claude and ChatGPT.
 
 Commands so far:
 
@@ -16,7 +16,12 @@ Commands so far:
 
 ## My decisions
 
-<the choices you made, including anything Claude proposed that you changed, refused or fixed, and why>
+### 1. Pooling and use a direct connection:
+It is the decision to do because direct connection is enough for it. As Neon also recommends this to avoid double pooling and connection-management issues.
+### 2. Deploy with --secrets-file:
+I deploy it with secrets file as the remote MCP Server runs with secrets.
+### 3. Fixed questions, never SQL from the model: 
+Because what model reads and writes can't be controlled, so running SQL based on question protect the database.
 
 ## Normalizing the flat sales sheet: 1NF, 2NF and 3NF
 
@@ -148,10 +153,13 @@ Every foreign key includes `org_id`: `products (org_id, category_id)`, `orders (
 
 ## Practice
 
-Practice: <your answers>
+Practice: 1 C, 2 A, 3 B, 4 B, 5 A, 6 C, 7 C, 8 D, 9 B, 10 C, 11 C, 12 D, 13 B, 14 B, 15 A
 
 ## Reflection
 
 - What I learned:
+I learned in this step how to migrate data to the database, importance of setting database instead of KV, why not to give Model to write SQL.
 - What was hard, and how I got past it:
+The Hard thing was to write the tools and tests of it especially but me and my claude keep itervene and got passsed it.
 - What I will learn next on my own:
+I will learn Database Designs.

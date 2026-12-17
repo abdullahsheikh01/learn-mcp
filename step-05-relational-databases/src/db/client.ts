@@ -27,7 +27,14 @@ export async function withDb<T>(fn: (db: Client) => Promise<T>, connectionString
   // listener it is logged instead, and the query that was running fails with
   // a normal error the tool can turn into a recoverable message.
   // Only the message is logged: never the connection string, which holds a password.
+  //
+  // Once WE have closed the connection, the Workers socket still reports
+  // "This socket has been closed." as it shuts down (seen twice per call in
+  // the deployed Worker's logs). That's the normal end of a connection, not a
+  // fault, so it isn't logged as an error: the logs keep only real ones.
+  let closing = false;
   client.on("error", (err) => {
+    if (closing) return;
     console.error(JSON.stringify({ event: "db_client_error", message: err.message }));
   });
 
@@ -36,6 +43,7 @@ export async function withDb<T>(fn: (db: Client) => Promise<T>, connectionString
     return await fn(client);
   } finally {
     // Close even when fn throws, so no connection is left open.
+    closing = true;
     await client.end().catch((err: unknown) => {
       console.error(JSON.stringify({ event: "db_client_end_error", message: String(err) }));
     });
