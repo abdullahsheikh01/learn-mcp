@@ -1,0 +1,18 @@
+# Local secrets for `cf dev` go in .dev.vars (never committed).
+# Copy this file to .dev.vars and replace the placeholder.
+#
+# Signs session cookies and the OAuth query. At least 32 random characters;
+# generate one with:  openssl rand -base64 32
+# Use a DIFFERENT value for the deployed Worker (npx cf workers secrets update BETTER_AUTH_SECRET).
+BETTER_AUTH_SECRET=replace-with-a-long-random-string
+
+# cloudflare.config.ts has the DEPLOYED address; local dev runs on localhost.
+BETTER_AUTH_URL=http://localhost:8787
+
+# Neon connection string for LOCAL runs: your DEV branch, never step-07.
+# Neon Console > your project > Branches > dev > Connect, then copy the
+# connection string. Paste it into .dev.vars yourself, never into a chat.
+# npm run db:migrate reads it from here too. Change the end to
+# sslmode=verify-full: pg checks the certificate either way, and saying so
+# keeps that check when pg 9 makes "require" weaker.
+DATABASE_URL=postgresql://user:password@ep-example-123456.region.aws.neon.tech/neondb?sslmode=verify-full
