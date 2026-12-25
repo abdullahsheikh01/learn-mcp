@@ -1,0 +1,7 @@
+{
+  // The Node side of the tests (vitest config helpers, globalSetup): Node
+  // types only, like scripts/.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["./**/*.ts"]
+}
