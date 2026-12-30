@@ -1,0 +1,9 @@
+{
+  "description": "Questions that carry an exact size or name, the kind search by meaning blurs (book lesson 19.14). Each says which product must come first. Used by npm run eval:product-codes to decide whether search by words beside search by meaning helps.",
+  "questions": [
+    { "question": "950g", "expect": "Danedar Black Tea 950g" },
+    { "question": "Biryani Masala 50g", "expect": "Biryani Masala 50g" },
+    { "question": "Canola Oil 5L", "expect": "Canola Oil 5L" },
+    { "question": "Honey 500g", "expect": "Honey 500g" }
+  ]
+}

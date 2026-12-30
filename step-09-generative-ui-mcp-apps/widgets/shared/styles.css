@@ -1,0 +1,27 @@
+/* The host passes its theme as CSS variables; each has a fallback for hosts that pass none. */
+:root {
+  color-scheme: light dark;
+  --fg: var(--color-text-primary, light-dark(#1a1a1a, #ececec));
+  --muted: var(--color-text-secondary, light-dark(#5f5f5f, #a8a8a8));
+  --line: var(--color-border-primary, light-dark(#d9d9d9, #4a4a4a));
+  --bg: var(--color-background-primary, light-dark(#ffffff, #262626));
+  --accent: var(--color-text-info, light-dark(#1d5fbf, #7db2ff));
+}
+body { margin: 0; padding: 12px; color: var(--fg); background: transparent; font: 14px/1.4 var(--font-sans, system-ui, sans-serif); }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+.muted { color: var(--muted); }
+.error { color: var(--color-text-danger, light-dark(#b3261e, #ff8a80)); }
+button, input, select { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.6; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+label { display: block; margin-bottom: 8px; }
+label input, label select { display: block; width: 100%; box-sizing: border-box; margin-top: 2px; }
+.line { display: flex; gap: 8px; align-items: end; }
+.line label:first-child { flex: 1; }
+.line input[type="number"] { width: 90px; }
+.bar { fill: var(--accent); }
+svg text { fill: var(--fg); font-size: 12px; }

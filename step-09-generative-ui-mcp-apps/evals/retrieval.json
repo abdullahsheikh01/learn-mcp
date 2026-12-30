@@ -1,0 +1,22 @@
+{
+  "description": "The retrieval question set (book lesson 19.16). Six questions per company: five the policies answer, each with the document and line that must come back in the top three, and one the policies do not answer, which must abstain. Line numbers are lines in the file under data/policies/<set>/, so a rule's line is its number plus 2.",
+  "questions": [
+    { "id": "cedar-1", "company": "cedar", "question": "Can I give a 15% discount to a new customer?", "expect": { "document": "discounts.md", "line": 5 } },
+    { "id": "cedar-2", "company": "cedar", "question": "What's our returns rule for opened items?", "expect": { "document": "returns.md", "line": 4 } },
+    { "id": "cedar-3", "company": "cedar", "question": "How many days does a customer get to pay once they're on credit?", "expect": { "document": "credit-terms.md", "line": 4 } },
+    { "id": "cedar-4", "company": "cedar", "question": "Can a customer get their money back for juice or tea that was delivered?", "expect": { "document": "returns.md", "line": 5 } },
+    { "id": "cedar-5", "company": "cedar", "question": "Who has to sign off on a discount above 15%?", "expect": { "document": "discounts.md", "line": 4 } },
+    { "id": "cedar-6", "company": "cedar", "question": "What is the dress code for the office on Fridays?", "expect": "abstain" },
+
+    { "id": "harbor-1", "company": "harbor", "question": "How much can a rep take off an order without asking anyone?", "expect": { "document": "discounts.md", "line": 3 } },
+    { "id": "harbor-2", "company": "harbor", "question": "How long do I have to send back goods I haven't opened?", "expect": { "document": "returns.md", "line": 3 } },
+    { "id": "harbor-3", "company": "harbor", "question": "Does a customer who misses a payment keep their credit?", "expect": { "document": "credit-terms.md", "line": 5 } },
+    { "id": "harbor-4", "company": "harbor", "question": "Who pays for return shipping?", "expect": { "document": "returns.md", "line": 7 } },
+    { "id": "harbor-5", "company": "harbor", "question": "Which credit limit needs the owner's approval?", "expect": { "document": "credit-terms.md", "line": 6 } },
+    { "id": "harbor-6", "company": "harbor", "question": "Which courier do we use for exports to Dubai?", "expect": "abstain" }
+  ],
+  "minimum": {
+    "test-lexicon-v1": { "found": 10, "abstained": 2 },
+    "@cf/baai/bge-m3": { "found": 10, "abstained": 2 }
+  }
+}
